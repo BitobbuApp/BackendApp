@@ -52,6 +52,8 @@ export class PrismaCompanyRepository implements CompanyRepository {
                 create: {
                     contact_person: data.contact_person,
                     position: data.contact_role,
+                    area_code: data.area_code,
+                    phone_number: data.phone_number,
                     whatsapp: data.whatsapp,
                     corporate_email: data.corporate_email,
                     is_primary: true
@@ -109,7 +111,9 @@ export class PrismaCompanyRepository implements CompanyRepository {
                         city: true,
                     }
                 },
-                contacts: true,
+                contacts: {
+                    orderBy: [{ is_primary: 'desc' }, { created_at: 'asc' }]
+                },
                 commercial_profile: true,
                 settings: true,
                 payment_methods: { include: { method: true } },
@@ -138,7 +142,9 @@ export class PrismaCompanyRepository implements CompanyRepository {
                         city: true,
                     }
                 },
-                contacts: true,
+                contacts: {
+                    orderBy: [{ is_primary: 'desc' }, { created_at: 'asc' }]
+                },
                 commercial_profile: true,
                 settings: true,
                 payment_methods: { include: { method: true } },
@@ -198,16 +204,26 @@ export class PrismaCompanyRepository implements CompanyRepository {
             };
         }
 
-        if (data.contact_person || data.contact_role || data.whatsapp || data.corporate_email) {
+        const hasContactUpdate =
+            data.contact_person !== undefined ||
+            data.contact_role !== undefined ||
+            data.area_code !== undefined ||
+            data.phone_number !== undefined ||
+            data.whatsapp !== undefined ||
+            data.corporate_email !== undefined;
+
+        if (hasContactUpdate && (data.contact_person || data.contact_role || data.area_code || data.phone_number || data.whatsapp || data.corporate_email || primaryContact)) {
             if (primaryContact) {
                 updatePayload.contacts = {
                     update: {
                         where: { id: primaryContact.id },
                         data: {
-                            contact_person: data.contact_person,
-                            position: data.contact_role,
-                            whatsapp: data.whatsapp,
-                            corporate_email: data.corporate_email
+                            ...(data.contact_person !== undefined && { contact_person: data.contact_person }),
+                            ...(data.contact_role !== undefined && { position: data.contact_role }),
+                            ...(data.area_code !== undefined && { area_code: data.area_code }),
+                            ...(data.phone_number !== undefined && { phone_number: data.phone_number }),
+                            ...(data.whatsapp !== undefined && { whatsapp: data.whatsapp }),
+                            ...(data.corporate_email !== undefined && { corporate_email: data.corporate_email }),
                         }
                     }
                 };
@@ -217,6 +233,8 @@ export class PrismaCompanyRepository implements CompanyRepository {
                         is_primary: true,
                         contact_person: data.contact_person,
                         position: data.contact_role,
+                        area_code: data.area_code,
+                        phone_number: data.phone_number,
                         whatsapp: data.whatsapp,
                         corporate_email: data.corporate_email
                     }
@@ -336,7 +354,9 @@ export class PrismaCompanyRepository implements CompanyRepository {
                             city: true,
                         }
                     },
-                    contacts: true,
+                    contacts: {
+                    orderBy: [{ is_primary: 'desc' }, { created_at: 'asc' }]
+                },
                     commercial_profile: true,
                     settings: true,
                     payment_methods: { include: { method: true } },

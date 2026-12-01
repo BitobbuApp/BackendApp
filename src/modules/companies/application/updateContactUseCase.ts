@@ -10,6 +10,8 @@ interface UpdateContactInput {
     id: string;
     full_name?: string;
     position?: string;
+    area_code?: string;
+    phone_number?: string;
     whatsapp?: string;
     email?: string;
     is_primary?: boolean;
@@ -20,6 +22,8 @@ export class UpdateContactUseCase extends UseCase<UpdateContactInput, CompanyCon
         id: Joi.string().uuid().required(),
         full_name: Joi.string().max(200),
         position: Joi.string().max(100).allow(null, ''),
+        area_code: Joi.string().trim().max(10).allow(null, ''),
+        phone_number: Joi.string().trim().max(20).allow(null, ''),
         whatsapp: Joi.string().max(20).allow(null, ''),
         email: Joi.string().email().max(100).allow(null, ''),
         is_primary: Joi.boolean()

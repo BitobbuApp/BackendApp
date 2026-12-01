@@ -9,6 +9,8 @@ interface AddContactInput {
     company_id: string;
     full_name: string;
     position?: string;
+    area_code?: string;
+    phone_number?: string;
     whatsapp?: string;
     email?: string;
     is_primary?: boolean;
