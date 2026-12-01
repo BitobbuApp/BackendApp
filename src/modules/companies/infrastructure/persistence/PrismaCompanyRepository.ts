@@ -123,7 +123,12 @@ export class PrismaCompanyRepository implements CompanyRepository {
                 company_type_ref: true,
                 verification: true,
                 verif_documents: { include: { type: true } },
-                social_media: true
+                social_media: true,
+                _count: {
+                    select: {
+                        offers: { where: { deleted_at: null } },
+                    },
+                },
             }
         });
         if (!found) return null;
