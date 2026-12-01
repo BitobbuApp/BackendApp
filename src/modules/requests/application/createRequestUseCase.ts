@@ -5,7 +5,7 @@ import { PrismaRequestRepository } from "../infrastructure/persistence/PrismaReq
 import { createRequestDtoRequestSchema, requestDtoResponseSchema } from "./dtos/request.dto";
 import { RFQ_TYPE } from "../../../shared/constants/request/request.contants";
 import { storageService } from "../../../shared/infrastructure/storage/storageInstance";
-import { UploadDocumentUseCase } from "../../documents/application/UploadDocumentUseCase";
+import { UploadDocumentUseCase, DOCUMENT_AND_IMAGE_MIME_TYPES } from "../../documents/application/UploadDocumentUseCase";
 import { matchingQueue, notificationsQueue } from "../../../shared/infrastructure/queue/index.queue";
 import { RequestEntity } from "../domain/entities/request.entity";
 import { DirectRequestSelfTargetError } from "../domain/errors/request.errors";
@@ -119,7 +119,8 @@ export class CreateRequestUseCase extends UseCase<CreateRequestDto, RequestResul
                 try {
                     const result = await uploadUseCase.execute({
                         tenantId: data.company_id,
-                        buffer: file.buffer
+                        buffer: file.buffer,
+                        allowedMimeTypes: Array.from(DOCUMENT_AND_IMAGE_MIME_TYPES),
                     });
                     console.log("File uploaded successfully:", result.fileKey);
                     files.push({ 

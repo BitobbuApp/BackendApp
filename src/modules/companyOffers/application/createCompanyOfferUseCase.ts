@@ -5,7 +5,7 @@ import { PrismaCompanyOfferRepository } from "../infrastructure/persistence/Pris
 import { createCompanyOfferDtoRequestSchema, companyOfferDtoResponseSchema } from "./dtos/companyOffer.dto";
 import Joi from "joi";
 import { storageService } from "../../../shared/infrastructure/storage/storageInstance";
-import { UploadDocumentUseCase } from "../../documents/application/UploadDocumentUseCase";
+import { UploadDocumentUseCase, IMAGE_MIME_TYPES } from "../../documents/application/UploadDocumentUseCase";
 import { SubcategoryRepository } from "../../subcategories/domain/repositories/subcategory.repository";
 import { PrismaSubcategoryRepository } from "../../subcategories/infrastructure/persistence/PrismaSubcategoryRepository";
 import { resolveCategoryAndSubcategory } from "../../subcategories/application/helpers/resolveSubcategory";
@@ -72,7 +72,8 @@ export class CreateCompanyOfferUseCase extends UseCase<CreateCompanyOfferDto, an
                 try {
                     const result = await this.uploadDocumentUseCase.execute({
                         tenantId: data.company_id,
-                        buffer: file.buffer
+                        buffer: file.buffer,
+                        allowedMimeTypes: Array.from(IMAGE_MIME_TYPES),
                     });
                     files.push({ 
                         url: `${publicUrlBase}/${result.fileKey}`, 

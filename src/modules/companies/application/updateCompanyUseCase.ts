@@ -4,7 +4,7 @@ import { PrismaCompanyRepository } from "../infrastructure/persistence/PrismaCom
 import { updateCompanyDtoRequestSchema, createCompanyDtoResponseSchema } from "./dtos/company.dto";
 import Joi from "joi";
 import { CompanyNotFoundError } from "../domain/errors/company.errors";
-import { UploadDocumentUseCase } from "../../documents/application/UploadDocumentUseCase";
+import { UploadDocumentUseCase, IMAGE_MIME_TYPES } from "../../documents/application/UploadDocumentUseCase";
 import { storageService } from "../../../shared/infrastructure/storage/storageInstance";
 import { SubcategoryRepository } from "../../subcategories/domain/repositories/subcategory.repository";
 import { PrismaSubcategoryRepository } from "../../subcategories/infrastructure/persistence/PrismaSubcategoryRepository";
@@ -83,7 +83,8 @@ export class UpdateCompanyUseCase extends UseCase<UpdateCompanyInput, any> {
                 const uploadUseCase = new UploadDocumentUseCase(storageService);
                 const result = await uploadUseCase.execute({
                     tenantId: id,
-                    buffer: logoFile.buffer
+                    buffer: logoFile.buffer,
+                    allowedMimeTypes: Array.from(IMAGE_MIME_TYPES),
                 });
 
                 const publicUrlBase = settings.get<string>('storage.public_url') || '';
