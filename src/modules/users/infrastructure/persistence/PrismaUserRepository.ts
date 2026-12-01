@@ -113,6 +113,18 @@ export class PrismaUserRepository implements UserRepository {
                     });
                 }
 
+                // Initialize the primary contact in company_contacts with the contact/company phone captured at registration
+                await tx.companyContact.create({
+                    data: {
+                        company_id: companyCreated.id,
+                        contact_person: `${user.first_name} ${user.last_name}`.trim(),
+                        area_code: user.area_code ?? null,
+                        phone_number: user.phone_number ?? null,
+                        corporate_email: user.email,
+                        is_primary: true,
+                    }
+                });
+
                 // Return the row with company_id set: callers rely on it to finish the company setup (plan, verification, JWT).
                 return await tx.user.update({
                     where: { id: newUser.id },

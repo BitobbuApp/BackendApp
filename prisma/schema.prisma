@@ -366,6 +366,8 @@ model CompanyContact {
   company_id      String   @db.Uuid
   contact_person  String?  @db.VarChar(200)
   position        String?  @db.VarChar(100)
+  area_code       String?  @db.VarChar(10)
+  phone_number    String?  @db.VarChar(20)
   whatsapp        String?  @db.VarChar(20)
   corporate_email String?  @db.VarChar(254)
   is_primary      Boolean  @default(true)
@@ -373,6 +375,7 @@ model CompanyContact {
   updated_at      DateTime @default(now()) @db.Timestamptz(6)
   company         Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
 
+  @@index([company_id, is_primary])
   @@map("company_contacts")
 }
 
@@ -781,17 +784,23 @@ model Message {
 }
 
 model UserOnboardingStatus {
-  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id                String   @db.Uuid
-  company_id             String   @db.Uuid
-  module_name            String   @db.VarChar(100)
-  has_completed_tutorial Boolean  @default(false)
-  created_at             DateTime @default(now()) @db.Timestamptz(6)
-  updated_at             DateTime @default(now()) @db.Timestamptz(6)
-  company                Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  user                   User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                String    @db.Uuid
+  company_id             String    @db.Uuid
+  module_name            String    @db.VarChar(100)
+  has_completed_tutorial Boolean   @default(false)
+  status                 String    @default("not_started") @db.VarChar(20)
+  last_step              Int       @default(0) @db.SmallInt
+  replay_count           Int       @default(0) @db.SmallInt
+  dismissed_at           DateTime? @db.Timestamptz(6)
+  completed_at           DateTime? @db.Timestamptz(6)
+  created_at             DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime  @default(now()) @db.Timestamptz(6)
+  company                Company   @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user                   User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, company_id, module_name])
+  @@index([user_id, company_id])
   @@map("user_onboarding_status")
 }
 

@@ -24,6 +24,8 @@ export const createCompanyDtoRequestSchema = Joi.object({
     // Flat mapping for Contacts
     contact_person: Joi.string().max(200).allow(null, '').optional(),
     contact_role: Joi.string().max(100).allow(null, '').optional(),
+    area_code: Joi.string().trim().max(10).allow(null, '').optional(),
+    phone_number: Joi.string().trim().max(20).allow(null, '').optional(),
     whatsapp: Joi.string().max(20).allow(null, '').optional(),
     corporate_email: Joi.string().allow(null, '').email().optional(),
 
@@ -78,6 +80,8 @@ export const updateCompanyDtoRequestSchema = Joi.object({
     // Flat mapping for Contacts
     contact_person: Joi.string().max(200).allow(null, '').optional(),
     contact_role: Joi.string().max(100).allow(null, '').optional(),
+    area_code: Joi.string().trim().max(10).allow(null, '').optional(),
+    phone_number: Joi.string().trim().max(20).allow(null, '').optional(),
     whatsapp: Joi.string().max(20).allow(null, '').optional(),
     corporate_email: Joi.string().allow(null, '').email().optional(),
 
@@ -154,6 +158,8 @@ export const companyWithRelationsSchema = Joi.object({
         id: Joi.string().required(),
         contact_person: Joi.string().allow(null, ''),
         position: Joi.string().allow(null, ''),
+        area_code: Joi.string().allow(null, ''),
+        phone_number: Joi.string().allow(null, ''),
         whatsapp: Joi.string().allow(null, ''),
         corporate_email: Joi.string().allow(null, ''),
         is_primary: Joi.boolean(),
