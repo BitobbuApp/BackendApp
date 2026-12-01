@@ -24,6 +24,8 @@ interface RegisterDto {
     country_id: number;
     state_id: number;
     sector_id: number;
+    area_code: string;
+    phone_number: string;
     can_buy?: boolean;
     can_sell?: boolean;
 }
@@ -86,6 +88,8 @@ export class RegisterUserUseCase extends UseCase<RegisterDto, RegisterResult> {
             country_id: userData.country_id,
             sector_id: userData.sector_id,
             state_id: userData.state_id,
+            area_code: userData.area_code,
+            phone_number: userData.phone_number,
             can_buy: userData.can_buy,
             can_sell: userData.can_sell,
             is_active: true,

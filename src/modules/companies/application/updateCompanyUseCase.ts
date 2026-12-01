@@ -34,6 +34,8 @@ interface UpdateCompanyInput {
 
     contact_person?: string;
     contact_role?: string;
+    area_code?: string;
+    phone_number?: string;
     whatsapp?: string;
     corporate_email?: string;
 
