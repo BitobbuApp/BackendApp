@@ -18,6 +18,32 @@ export const registerUserDtoRequestSchema = Joi.object({
     country_id: Joi.number().integer().min(1).required(),
     state_id: Joi.number().integer().min(1).required(),
     sector_id: Joi.number().integer().min(1).required(),
+    area_code: Joi.string()
+        .trim()
+        .pattern(/^\+?\d{1,6}$/)
+        .max(10)
+        .required()
+        .messages({
+            'any.required': 'El código de área es obligatorio',
+            'string.empty': 'El código de área es obligatorio',
+            'string.pattern.base': 'El código de área debe ser numérico (ej. +58 o 0412)',
+        }),
+    phone_number: Joi.string()
+        .trim()
+        .max(20)
+        .custom((value: string, helpers) => {
+            const digits = value.replace(/[\s\-()]/g, '');
+            if (!/^\d{6,15}$/.test(digits)) {
+                return helpers.error('string.pattern.base');
+            }
+            return digits;
+        })
+        .required()
+        .messages({
+            'any.required': 'El número de teléfono es obligatorio',
+            'string.empty': 'El número de teléfono es obligatorio',
+            'string.pattern.base': 'El número de teléfono debe contener entre 6 y 15 dígitos',
+        }),
     can_buy: Joi.boolean().default(false),
     can_sell: Joi.boolean().default(false),
 }).options({

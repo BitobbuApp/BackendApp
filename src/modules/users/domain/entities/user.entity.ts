@@ -21,7 +21,9 @@ export class User {
         public created_at: Date | null,
         public updated_at: Date | null,
         /** Bumped on password change / 2FA changes; a session token is valid only for the version it was issued at */
-        public token_version: number = 0
+        public token_version: number = 0,
+        public area_code: string | null = null,
+        public phone_number: string | null = null
     ) {
         this.id = id;
         this.company_id = company_id;
@@ -42,5 +44,7 @@ export class User {
         this.created_at = created_at;
         this.updated_at = updated_at;
         this.token_version = token_version;
+        this.area_code = area_code;
+        this.phone_number = phone_number;
     }
 }
