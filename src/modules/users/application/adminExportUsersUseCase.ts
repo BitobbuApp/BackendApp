@@ -108,9 +108,13 @@ export class AdminExportUsersUseCase extends UseCase<AdminExportUsersInput, any>
                             const place = [loc.state?.name, loc.country?.name_es].filter(Boolean).join(', ');
                             return `${place}${main}${loc.address ? ` - ${loc.address}` : ''}`;
                         })),
-                        contacts: joinValues((user.company?.contacts ?? []).map((contact: any) => (
-                            `${contact.full_name ?? ''}${contact.phone_number ? ` (${contact.phone_number})` : ''}${contact.email ? ` <${contact.email}>` : ''}`
-                        ))),
+                        contacts: joinValues((user.company?.contacts ?? []).map((contact: any) => {
+                            const name = contact.contact_person ?? contact.full_name ?? '';
+                            const fullPhone = [contact.area_code, contact.phone_number].filter(Boolean).join(' ') || contact.whatsapp || contact.phone_number || '';
+                            const email = contact.corporate_email ?? contact.email ?? '';
+                            const primaryTag = contact.is_primary ? ' [primario]' : '';
+                            return `${name}${primaryTag}${fullPhone ? ` (${fullPhone})` : ''}${email ? ` <${email}>` : ''}`;
+                        })),
                         social_media: joinValues((user.company?.social_media ?? []).map((sm: any) => (
                             `${sm.platform ?? 'red'}${sm.url ? `: ${sm.url}` : ''}`
                         ))),

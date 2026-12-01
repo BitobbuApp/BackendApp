@@ -9,6 +9,8 @@ export class PrismaContactRepository implements ContactRepository {
                 company_id: contact.company_id!,
                 contact_person: contact.full_name ?? null,
                 position: contact.position ?? null,
+                area_code: contact.area_code ?? null,
+                phone_number: contact.phone_number ?? null,
                 whatsapp: contact.whatsapp ?? null,
                 corporate_email: contact.email ?? null,
                 is_primary: contact.is_primary ?? false,
@@ -24,7 +26,10 @@ export class PrismaContactRepository implements ContactRepository {
     }
 
     async findByCompanyId(companyId: string): Promise<CompanyContact[]> {
-        const list = await prisma.companyContact.findMany({ where: { company_id: companyId } });
+        const list = await prisma.companyContact.findMany({
+            where: { company_id: companyId },
+            orderBy: [{ is_primary: 'desc' }, { created_at: 'asc' }],
+        });
         return list.map((item: any) => this.mapToEntity(item));
     }
 
@@ -34,6 +39,8 @@ export class PrismaContactRepository implements ContactRepository {
             data: {
                 ...(contact.full_name !== undefined && { contact_person: contact.full_name }),
                 ...(contact.position !== undefined && { position: contact.position }),
+                ...(contact.area_code !== undefined && { area_code: contact.area_code }),
+                ...(contact.phone_number !== undefined && { phone_number: contact.phone_number }),
                 ...(contact.whatsapp !== undefined && { whatsapp: contact.whatsapp }),
                 ...(contact.email !== undefined && { corporate_email: contact.email }),
                 ...(contact.is_primary !== undefined && { is_primary: contact.is_primary }),
@@ -61,7 +68,9 @@ export class PrismaContactRepository implements ContactRepository {
             db.position,
             db.whatsapp,
             db.corporate_email,
-            db.is_primary
+            db.is_primary,
+            db.area_code ?? null,
+            db.phone_number ?? null
         );
     }
 }
