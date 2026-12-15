@@ -2,7 +2,7 @@ export type SettingType = 'string' | 'number' | 'boolean' | 'json';
 
 export interface SettingDefinition {
     key: string;
-    group: 'email' | 'telegram' | 'storage' | 'app' | 'limits' | 'features' | 'plans' | 'payments' | 'marketing';
+    group: 'email' | 'telegram' | 'telegram_ops' | 'storage' | 'app' | 'limits' | 'features' | 'plans' | 'payments' | 'marketing';
     type: SettingType;
     default?: unknown;
     secret?: boolean;
@@ -31,6 +31,17 @@ export const SETTINGS_REGISTRY: SettingDefinition[] = [
     def({ key: 'telegram.chat_id', group: 'telegram', type: 'string' }),
     def({ key: 'telegram.min_level', group: 'telegram', type: 'string', default: 'error', description: 'error | critical' }),
     def({ key: 'telegram.environments', group: 'telegram', type: 'json', default: [], description: 'Lista de entornos que envían alertas' }),
+    // telegram_ops (Bot Operativo B2B — RFQs, seguimiento y recordatorios WhatsApp)
+    def({ key: 'telegram_ops.enabled', group: 'telegram_ops', type: 'boolean', default: false, description: 'Enciende o apaga las notificaciones operativas de RFQs y negociaciones hacia Telegram' }),
+    def({ key: 'telegram_ops.bot_token', group: 'telegram_ops', type: 'string', secret: true, description: 'Token del Bot de Telegram dedicado a operaciones B2B' }),
+    def({ key: 'telegram_ops.chat_id', group: 'telegram_ops', type: 'string', default: '', description: 'ID del chat, grupo o canal de Telegram donde se reciben las alertas operativas' }),
+    def({ key: 'telegram_ops.environments', group: 'telegram_ops', type: 'json', default: ['development', 'production'], description: 'Lista de entornos que envían alertas operativas (ej. ["development", "production"])' }),
+    def({ key: 'telegram_ops.max_suppliers', group: 'telegram_ops', type: 'number', default: 20, description: 'Máximo de posibles proveedores listados en la alerta de nuevo RFQ' }),
+    def({ key: 'telegram_ops.offers_summary_delay_hours', group: 'telegram_ops', type: 'number', default: 1, description: 'Horas tras la primera cotización para enviar el resumen agrupado al comprador' }),
+    def({ key: 'telegram_ops.offers_reminder_delay_hours', group: 'telegram_ops', type: 'number', default: 6, description: 'Horas tras la primera cotización para enviar el recordatorio de ofertas sin responder' }),
+    def({ key: 'telegram_ops.negotiation_idle_delay_hours', group: 'telegram_ops', type: 'number', default: 4, description: 'Horas sin actividad en el chat para disparar el Toque 1 de negociación' }),
+    def({ key: 'telegram_ops.negotiation_stalled_delay_hours', group: 'telegram_ops', type: 'number', default: 48, description: 'Horas sin avance ni mensajes para disparar el Toque 2 de negociación estancada' }),
+    def({ key: 'telegram_ops.review_request_delay_hours', group: 'telegram_ops', type: 'number', default: 4, description: 'Horas tras confirmar entrega/cierre para solicitar reseña si aún no calificó' }),
     // storage
     def({ key: 'storage.s3.region', group: 'storage', type: 'string' }),
     def({ key: 'storage.s3.endpoint', group: 'storage', type: 'string' }),

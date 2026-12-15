@@ -23,6 +23,7 @@ import { SubcategoryRepository } from "../../subcategories/domain/repositories/s
 import { PrismaSubcategoryRepository } from "../../subcategories/infrastructure/persistence/PrismaSubcategoryRepository";
 import { resolveCategoryAndSubcategory } from "../../subcategories/application/helpers/resolveSubcategory";
 import { settings } from "../../settings/application/settingsService";
+import { enqueueNewRfqAlert } from "../../notifications/application/operationalAlertsScheduler";
 
 interface CreateRequestDto {
     company_id: string;
@@ -221,6 +222,8 @@ export class CreateRequestUseCase extends UseCase<CreateRequestDto, RequestResul
                 companyId: targetCompanyId,
                 requestId: request.id
             }, { delay: 1000 });
+
+            void enqueueNewRfqAlert(request.id);
 
             const notif = await new CreateNotificationUseCase().execute({
                 companyId: targetCompanyId,
