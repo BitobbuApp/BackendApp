@@ -9,7 +9,7 @@ import { REGISTRY_BY_KEY } from '../../domain/settingsRegistry';
 import { settings, SettingsValidationError } from '../../application/settingsService';
 import { metaCapiProvider } from '../../../analytics/infrastructure/providers/providerRegistry';
 
-const GROUPS = ['email', 'telegram', 'storage', 'app', 'limits', 'features', 'plans', 'payments', 'marketing'];
+const GROUPS = ['email', 'telegram', 'telegram_ops', 'storage', 'app', 'limits', 'features', 'plans', 'payments', 'marketing'];
 
 async function testTelegram(): Promise<string> {
     const token = settings.get<string>('telegram.bot_token');
@@ -22,6 +22,22 @@ async function testTelegram(): Promise<string> {
     });
     if (!res.ok) throw new Error(`Telegram respondió ${res.status}`);
     return 'Mensaje enviado';
+}
+
+async function testTelegramOps(): Promise<string> {
+    const token = settings.get<string>('telegram_ops.bot_token');
+    const chatId = settings.get<string>('telegram_ops.chat_id');
+    if (!token || !chatId) throw new Error('telegram_ops.bot_token y telegram_ops.chat_id son requeridos');
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chat_id: chatId,
+            text: '🤖 Prueba del Bot Operativo B2B de Bitobbu (RFQs y seguimiento). Conexión verificada.',
+        }),
+    });
+    if (!res.ok) throw new Error(`Telegram respondió ${res.status}`);
+    return 'Mensaje operativo de prueba enviado';
 }
 
 export async function adminSettingsRoutes(app: FastifyInstance) {
@@ -82,6 +98,9 @@ export async function adminSettingsRoutes(app: FastifyInstance) {
             }
             if (group === 'telegram') {
                 return ApiResponse.success(reply, { ok: true }, await testTelegram());
+            }
+            if (group === 'telegram_ops') {
+                return ApiResponse.success(reply, { ok: true }, await testTelegramOps());
             }
             if (group === 'marketing') {
                 return ApiResponse.success(reply, { ok: true }, await metaCapiProvider.sendTestEvent());

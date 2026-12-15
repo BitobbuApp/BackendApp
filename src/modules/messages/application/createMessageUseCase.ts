@@ -8,6 +8,7 @@ import { createMessageDtoRequestSchema, createMessageUseCaseResponseSchema } fro
 import Joi from 'joi';
 import { prisma } from '../../../shared/infrastructure/database';
 import { ConversationAccessDeniedError, ConversationClosedError, ConversationNotFoundError } from '../../conversations/domain/errors/conversation.errors';
+import { rescheduleNegotiationFollowUps } from '../../notifications/application/operationalAlertsScheduler';
 
 interface CreateMessageDto {
     conversation_id: string;
@@ -87,12 +88,17 @@ export class CreateMessageUseCase extends UseCase<CreateMessageDto, { message: M
 
         // We update the conversation to track unread messages. 
         // The read logic (resetting to 0) will happen when the other user opens the chat.
+        const now = new Date();
         await this.conversationRepository.updateLastMessage(
             data.conversation_id,
             snippet,
-            new Date(),
+            now,
             data.sender_id // The sender is the one who caused the unread count to increase for the OTHER user
         );
+
+        if (conversation.status === 'active') {
+            void rescheduleNegotiationFollowUps(data.conversation_id, data.sender_id, now.toISOString());
+        }
 
         return { message: createdMessage, isDuplicate: false };
     }

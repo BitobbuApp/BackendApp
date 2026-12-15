@@ -12,7 +12,13 @@ export const MAILGUN_TEMPLATES: Record<string, string> = {
     'profile_verified': '¡tu perfil ya está verificado!',
     'otp_verification': 'código de verificación',
     'rfq_match': 'nuevo solicitud de rfq',
-    'two_factor_changed': 'cambio en la seguridad de tu cuenta'
+    'two_factor_changed': 'cambio en la seguridad de tu cuenta',
+    'rfq_offers_summary': 'resumen de ofertas recibidas',
+    'rfq_offers_reminder': 'recordatorio ofertas sin responder',
+    'negotiation_started': 'comprador inicio negociacion',
+    'negotiation_idle_touch1': 'negociacion sin respuesta',
+    'negotiation_stalled_touch2': 'negociacion estancada sin avance',
+    'review_request_delayed': 'solicitud de resena post cierre'
 };
 
 /**
@@ -33,5 +39,11 @@ export const MAILGUN_SUBJECTS: Record<string, string> = {
     'profile_verified': '¡Tu perfil ya está verificado!',
     'otp_verification': 'Tu código de verificación',
     'rfq_match': 'Nueva solicitud de cotización para ti',
-    'two_factor_changed': 'Cambió la seguridad de tu cuenta'
+    'two_factor_changed': 'Cambió la seguridad de tu cuenta',
+    'rfq_offers_summary': 'Tienes nuevas cotizaciones para comparar',
+    'rfq_offers_reminder': 'Tus cotizaciones siguen esperando',
+    'negotiation_started': 'Un comprador quiere negociar tu oferta',
+    'negotiation_idle_touch1': 'Tienes una negociación pendiente',
+    'negotiation_stalled_touch2': '¿Seguimos adelante con tu negociación?',
+    'review_request_delayed': '¿Cómo te fue en tu operación? ⭐'
 };
