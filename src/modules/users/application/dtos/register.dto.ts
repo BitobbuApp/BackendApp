@@ -7,11 +7,11 @@ export const registerUserDtoRequestSchema = Joi.object({
     password: Joi.string()
         .min(8)
         .max(100)
-        .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!#%*?&])[A-Za-z\d@$!#%*?&]{8,}$/)
+        .pattern(/\d/)
         .required()
         .messages({
             'string.min': 'La contraseña debe tener al menos 8 caracteres',
-            'string.pattern.base': 'La contraseña debe incluir mayúsculas, minúsculas, un número y un carácter especial (@$!#%*?&)'
+            'string.pattern.base': 'La contraseña debe incluir al menos un número',
         }),
     // Company fields — required for registration
     trade_name: Joi.string().min(2).max(200).required(),

@@ -7,6 +7,7 @@ import { CompanyRepository } from '../../companies/domain/repositories/company.r
 import { PrismaRequestRepository } from '../infrastructure/persistence/PrismaRequestRepository';
 import { RequestRepository } from '../domain/repositories/request.repository';
 import { notificationsQueue } from '../../../shared/infrastructure/queue/index.queue';
+import { enqueueNewRfqAlert } from '../../notifications/application/operationalAlertsScheduler';
 
 interface MatchInput { rfqId: string; }
 
@@ -54,11 +55,16 @@ export class MatchRfqToSuppliersUseCase extends UseCase<MatchInput, void> {
             const filters: any = {
                 can_sell: true,
                 id: { not: request.company_id },
-                categories_of_interest: {
-                    some: {
-                        category_id: request.category_id
+                OR: [
+                    { sector_id: request.category_id },
+                    {
+                        categories_of_interest: {
+                            some: {
+                                category_id: request.category_id
+                            }
+                        }
                     }
-                }
+                ]
             };
             // Fetch up to 1000 candidates to rank.
             const result = await this.companyRepo.list(filters, 1, 1000);
@@ -67,6 +73,7 @@ export class MatchRfqToSuppliersUseCase extends UseCase<MatchInput, void> {
 
         if (candidates.length === 0) {
             console.log(`No matching suppliers found for RFQ: ${data.rfqId}`);
+            void enqueueNewRfqAlert(request.id);
             return;
         }
 
@@ -140,5 +147,6 @@ export class MatchRfqToSuppliersUseCase extends UseCase<MatchInput, void> {
         }
 
         console.log(`Created ${finalCandidates.length} invitations for RFQ ${request.id}`);
+        void enqueueNewRfqAlert(request.id);
     }
 }
