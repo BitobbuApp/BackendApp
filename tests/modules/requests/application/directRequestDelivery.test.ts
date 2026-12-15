@@ -141,8 +141,13 @@ describe('MatchRfqToSuppliersUseCase', () => {
         const { useCase, list, invitations } = matchUseCase(null);
         await useCase.execute({ rfqId: REQUEST_ID });
         assert.equal(list.calls.length, 1);
+        assert.deepEqual(list.calls[0][0].OR, [
+            { sector_id: 3 },
+            { categories_of_interest: { some: { category_id: 3 } } },
+        ]);
         assert.equal(invitations.calls.length, 1);
-        assert.equal(emails.calls.length, 1);
+        assert.equal(emails.calls.filter((c) => c[0] === 'rfq-match-email').length, 1);
+        assert.equal(emails.calls.filter((c) => c[0] === 'ops-new-rfq').length, 1);
     });
 });
 

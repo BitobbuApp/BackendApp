@@ -7,6 +7,11 @@ import logger from '../../../shared/infrastructure/logger';
 import { CreateSystemMessageUseCase } from '../../messages/application/createSystemMessageUseCase';
 import { CreateNotificationUseCase } from '../../notifications/application/createNotificationUseCase';
 import { NOTIFICATION_TYPE } from '../../notifications/domain/notificationTypes.constants';
+import {
+    cancelAllNegotiationAlerts,
+    cancelNegotiationStalledAlert,
+    scheduleDelayedReviewAlert,
+} from '../../notifications/application/operationalAlertsScheduler';
 
 interface PerformTransactionActionDto {
     transactionId: string;
@@ -81,6 +86,9 @@ export class PerformTransactionActionUseCase extends UseCase<PerformTransactionA
         // 2. Emit socket event after successful commit
         this.emitSocketEvent(data, result);
 
+        // 2b. Update operational alerts based on transaction milestone (non-blocking)
+        void this.syncOperationalAlerts(data);
+
         // 3. Return the response
         return {
             id: result.id,
@@ -100,6 +108,27 @@ export class PerformTransactionActionUseCase extends UseCase<PerformTransactionA
             created_at: result.created_at,
             updated_at: result.updated_at,
         };
+    }
+
+    private async syncOperationalAlerts(data: PerformTransactionActionDto): Promise<void> {
+        try {
+            const conversation = await prisma.conversation.findFirst({
+                where: { transaction_id: data.transactionId },
+                select: { id: true },
+            });
+            if (!conversation) return;
+
+            if (data.action === 'payment_approved' || data.action === 'order_shipped') {
+                await cancelNegotiationStalledAlert(conversation.id);
+            } else if (data.action === 'delivery_confirmed') {
+                await cancelAllNegotiationAlerts(conversation.id);
+                await scheduleDelayedReviewAlert(data.transactionId, conversation.id);
+            } else if (data.action === 'transaction_canceled') {
+                await cancelAllNegotiationAlerts(conversation.id);
+            }
+        } catch (err) {
+            logger.error({ transactionId: data.transactionId, action: data.action, err }, 'Failed to sync operational alerts for transaction');
+        }
     }
 
     /**

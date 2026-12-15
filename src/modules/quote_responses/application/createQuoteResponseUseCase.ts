@@ -6,6 +6,7 @@ import { DuplicateQuoteResponseError } from "../domain/errors/quote_response.err
 import { RequestNotFoundError } from "../../requests/domain/errors/request.errors";
 import { assertCanQuoteRequest } from "./helpers/directRequestRules";
 import { PerformQuoteActionUseCase } from "./performQuoteActionUseCase";
+import { scheduleOfferSummaryAlerts } from "../../notifications/application/operationalAlertsScheduler";
 import { prisma } from "../../../shared/infrastructure/database";
 import logger from "../../../shared/infrastructure/logger";
 import Joi from "joi";
@@ -69,6 +70,9 @@ export class CreateQuoteResponseUseCase extends UseCase<CreateQuoteResponseDto, 
                 // The quote stays pending; the buyer can still start the negotiation manually
                 logger.error(err, `Failed to auto-start negotiation for direct quote ${created.id}`);
             }
+        } else {
+            // Standard RFQ: schedule grouped offer summary (1h) and reminder (6h) for buyer
+            void scheduleOfferSummaryAlerts(created.request_id);
         }
 
         return {

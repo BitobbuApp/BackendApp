@@ -7,6 +7,12 @@ import logger from '../../../shared/infrastructure/logger';
 import { CreateSystemMessageUseCase } from '../../messages/application/createSystemMessageUseCase';
 import { CreateNotificationUseCase } from '../../notifications/application/createNotificationUseCase';
 import { NOTIFICATION_TYPE } from '../../notifications/domain/notificationTypes.constants';
+import {
+    cancelAllNegotiationAlerts,
+    cancelOfferSummaryAlerts,
+    enqueueNegotiationStartedAlert,
+    rescheduleNegotiationFollowUps,
+} from '../../notifications/application/operationalAlertsScheduler';
 
 interface PerformQuoteActionDto {
     quoteResponseId: string;
@@ -97,6 +103,19 @@ export class PerformQuoteActionUseCase extends UseCase<PerformQuoteActionDto, an
 
         // 3. Emit socket event
         this.emitSocketEvent(data, result, transaction?.id);
+
+        // 3b. Schedule / cancel operational alerts (Tickets #66 & #79, non-blocking)
+        if (data.action === 'negotiation_started') {
+            void cancelOfferSummaryAlerts(result.request_id);
+            if (conversation?.id) {
+                if (data.actorCompanyId !== result.supplier_id) {
+                    void enqueueNegotiationStartedAlert(conversation.id, result.id, data.actorCompanyId);
+                }
+                void rescheduleNegotiationFollowUps(conversation.id, data.actorCompanyId, new Date().toISOString());
+            }
+        } else if ((data.action === 'rejected' || data.action === 'withdrawn') && conversation?.id) {
+            void cancelAllNegotiationAlerts(conversation.id);
+        }
 
         // 4. Return response
         return {
